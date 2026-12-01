@@ -1,0 +1,11 @@
+import express from "express";
+import cors from "cors";
+import { env } from "./config/env.js";
+import authRoutes from "./routes/authRoutes.js";
+import divinePayRoutes from "./routes/divinePayRoutes.js";
+const app = express();
+app.use(cors({ origin: env.frontendOrigin, credentials: true })); app.use(express.json());
+app.get("/api/health", (_req, res) => res.json({ success: true, service: "divinepay-proxy" }));
+app.use("/api/auth", authRoutes); app.use("/api/divinepay", divinePayRoutes);
+app.use((error, _req, res, _next) => res.status(error.status || 502).json({ success: false, message: error.message || "DivinePay request failed", details: error.details, upstreamStatus: error.status }));
+app.listen(env.port, () => console.log(`DivinePay proxy listening on http://localhost:${env.port}`));
